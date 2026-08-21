@@ -1,135 +1,140 @@
-# 📊 Ferramenta de Controle de Investimentos com Excel & IA
+# 🏢 Simulador de Investimentos em Fundos Imobiliários (FIIs) & Gestão de Carteira no Excel
 > **Projeto desenvolvido para o Bootcamp Santander - Excel com Inteligência Artificial 2026 (DIO)**
 
 [![Excel](https://img.shields.io/badge/Microsoft_Excel-217346?style=for-the-badge&logo=microsoft-excel&logoColor=white)](https://office.com/)
 [![Python](https://img.shields.io/badge/Python_3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org/)
-[![Status](https://img.shields.io/badge/Status-Concluído-success?style=for-the-badge)]()
+[![DIO](https://img.shields.io/badge/DIO-Santander_Bootcamp-E81123?style=for-the-badge)](https://dio.me)
+[![Status](https://img.shields.io/badge/Status-Concluído_100%25-success?style=for-the-badge)]()
 
 ---
 
-## 📌 Visão Geral do Projeto
+## 📌 Visão Geral e Alinhamento com o Desafio DIO
 
-Este repositório contém a solução completa para o desafio de projeto da **DIO (Digital Innovation One)** em parceria com o **Santander**, focado na criação de uma ferramenta profissional e automatizada no Microsoft Excel para **gestão, controle de carteira, apuração de preço médio, monitoramento de proventos e simulação de juros compostos (efeito bola de neve)**.
+Este projeto foi construído para resolver o desafio de laboratório **"Criando uma Ferramenta de Controle de Investimentos com Excel"** da trilha **Santander Excel com IA** na [DIO (Digital Innovation One)](https://dio.me).
 
-A planilha foi estruturada com design moderno (paleta inspirada em interfaces financeiras corporativas), fórmulas avançadas, validação de dados, formatação condicional dinâmica e gráficos executivos.
+O laboratório tem como foco principal o **desenvolvimento de uma ferramenta prática de simulação e controle de investimentos com ênfase em Fundos Imobiliários (FIIs)**, respondendo às perguntas essenciais do investidor:
+- *Quanto investir por mês?* (Baseado na renda mensal e na regra dos 30%)
+- *Por quanto tempo investir e qual a projeção de longo prazo?* (Simulação de 2, 5, 10, 20 e 30 anos com a função `VF`/`FV`)
+- *Quanto receberei de dividendos mensais?* (Cálculo automatizado do rendimento da carteira)
+- *Como alocar por tipo de FII (Papel, Tijolo, Híbridos, FOFs, Desenvolvimento)?* (Matriz de alocação inteligente vinculada ao perfil de risco via `PROCV`/`VLOOKUP`)
+- *Como acompanhar a posição real e o preço médio dos ativos?* (Gestão de carteira com histórico de transações e proventos)
 
 ---
 
-## 🏗️ Estrutura da Planilha
+## 🏗️ Arquitetura e Estrutura da Planilha
 
-O arquivo [`Controle_Investimentos_Santander_DIO.xlsx`](file:///d:/Arquivo%20de%20Versoes%20Antigas/dio-agent%20(OneDrive%20-%20vazio,%20so%20placeholders)/Controle_Investimentos_Santander_DIO.xlsx) é composto por 5 abas integradas:
+O arquivo [`Controle_Investimentos_Santander_DIO.xlsx`](file:///d:/Arquivo%20de%20Versoes%20Antigas/dio-agent%20(OneDrive%20-%20vazio,%20so%20placeholders)/Controle_Investimentos_Santander_DIO.xlsx) é estruturado de forma modular em **6 abas integradas**:
 
 ```mermaid
 graph TD
-    Transacoes["1. 📝 Transações<br>(Compras, Vendas, Custos e Taxas)"] --> Posicao["2. 💼 Carteira / Posição Atual<br>(Preço Médio, Cotação, Rentabilidade)"]
-    Proventos["3. 💰 Proventos<br>(Dividendos, JCP, Rendimentos FII)"] --> Dashboard["5. 📊 Dashboard Consolidado<br>(KPIs, Alocação, Gráficos)"]
-    Posicao --> Dashboard
-    Simulador["4. 🚀 Simulador Bola de Neve<br>(Juros Compostos e Reinvestimento)"] --> Dashboard
+    Matriz["1. 🎯 Matriz_Perfis<br>(Conservador, Moderado, Agressivo)"] --> SimFII["2. 🏢 Simulador_FIIs<br>(VF, Cenários 2 a 30 Anos, PROCV de FIIs)"]
+    Transacoes["3. 📝 Transacoes<br>(Extrato de Compras e Vendas)"] --> Carteira["5. 💼 Carteira Consolidada<br>(Preço Médio, Cotação, Rentabilidade)"]
+    Proventos["4. 💰 Proventos<br>(Rendimentos FIIs, Dividendos, JCP)"] --> Carteira
+    SimFII --> Dashboard["6. 📊 Dashboard Executivo<br>(KPIs, Alocação, Gráficos Dinâmicos)"]
+    Carteira --> Dashboard
+    Proventos --> Dashboard
 ```
 
 ---
 
-### 📑 Detalhamento das Abas
+## 📑 Detalhamento Completo das Abas e Fórmulas
 
-### 1. 📊 `Dashboard` (Painel Executivo)
+### 1. 🏢 `Simulador_FIIs` (Modelo Oficial do Desafio DIO)
+* **Configuração de Renda & Regra dos 30%:**
+  * Salário Mensal (R$)
+  * Sugestão de Investimento: `=Salário * 30%`
+  * Rendimento Médio da Carteira (% a.m.)
+* **Simulador de Aportes & Dividendos:**
+  * Aporte Mensal, Prazo em Anos e Taxa Mensal Esperada.
+  * **Patrimônio Acumulado (Valor Futuro):** `=VF(Taxa_Mensal; Prazo_Anos*12; -Aporte_Mensal)`
+  * **Dividendos Mensais Estimados:** `=Patrimônio_Acumulado * Rendimento_Carteira`
+* **Projeção de Cenários de Longo Prazo:**
+  * Projeções automatizadas para **2 anos, 5 anos, 10 anos, 20 anos e 30 anos** com gráfico de colunas comparativo.
+* **Sugestão de Alocação por Tipo de FII (PROCV):**
+  * Seletor de Perfil do Investidor (`Conservador`, `Moderado`, `Agressivo`).
+  * Busca dinâmica por tipo de FII (`PAPEL`, `TIJOLO`, `HÍBRIDOS`, `FOFs`, `DESENVOLVIMENTO`, `HOTELARIAS`):
+    `=PROCV(Perfil & "-" & Tipo_FII; Matriz_Perfis!A3:D20; 4; FALSO)`
+  * Cálculo em R$ do valor a ser aportado em cada subclasse no mês.
+
+---
+
+### 2. 🎯 `Matriz_Perfis` (Tabela Paramétrica de Risco)
+* Tabela de busca com chaves compostas para alimentar o `PROCV`/`VLOOKUP` da alocação de FIIs de acordo com a tolerância ao risco.
+
+---
+
+### 3. 📊 `Dashboard` (Painel Executivo)
 * **Cartões de KPI:**
-  * **Patrimônio Atual:** `=Carteira!I15` (Valor de Mercado Consolidado)
-  * **Total Investido:** `=Carteira!G15` (Custo de Aquisição)
-  * **Lucro / Prejuízo:** `=Carteira!J15` (Ganho/Perda de Capital)
-  * **Rentabilidade Global:** `=Carteira!K15` (`(Valor Atual - Investido) / Investido`)
-  * **Proventos Totais Recebidos:** `=Proventos!G16` (Fluxo de renda passiva)
-  * **Yield on Cost Médio:** `=Proventos Totais / Total Investido`
-* **Tabela de Alocação por Classe de Ativo:**
-  * Ações Brasil (35%), Fundos Imobiliários (35%), Renda Fixa (20%) e Internacional (10%).
-  * Fórmulas com `SOMASE` (`SUMIF`) e comparação com alocação alvo (*Target Allocation*).
+  * Patrimônio Total Atual (`=Carteira!I15`)
+  * Total Investido (`=Carteira!G15`)
+  * Lucro / Prejuízo Total (`=Carteira!J15`)
+  * Rentabilidade Global (`=Carteira!K15`)
+  * Proventos Acumulados (`=Proventos!G16`)
+  * Yield on Cost Médio (`=Proventos / Total Investido`)
 * **Gráficos Integrados:**
-  * Gráfico de Rosca: Alocação Patrimonial por Classe.
-  * Gráfico de Colunas: Top Posições da Carteira em R$.
+  * Gráfico de Rosca: Alocação Patrimonial por Classe de Ativo.
+  * Gráfico de Colunas: Distribuição de Valor por Ativo (Top 5).
 
 ---
 
-### 2. 💼 `Carteira` (Posição Consolidada)
-* Lista todos os ativos sob custódia (Ações, FIIs, Tesouro Direto, CDBs e BDRs).
-* **Colunas Calculadas:**
-  * **Total Investido:** `Quantidade * Preço Médio`
-  * **Valor Atual:** `Quantidade * Cotação de Mercado`
-  * **Lucro / Prejuízo:** `Valor Atual - Total Investido`
-  * **Rentabilidade (%):** `SE(Investido > 0; (Valor Atual - Investido) / Investido; 0)`
-  * **% da Carteira:** `Valor Atual do Ativo / Patrimônio Total`
-  * **Proventos Acumulados por Ativo:** `=SOMASE(Proventos!C:C; Ticker; Proventos!G:G)`
-* **Formatação Condicional:** Destaque automático em verde para retornos positivos e vermelho para retornos negativos.
+### 4. 💼 `Carteira` (Posição Consolidada & Preço Médio)
+* Acompanhamento de FIIs (ex: *HGLG11, MXRF11, KNIP11, XPML11*), Ações (*PETR4, VALE3, ITUB4, WEGE3*), Renda Fixa e BDRs.
+* **Fórmulas:**
+  * Preço Médio e Cotação Atual.
+  * Rentabilidade: `=SE(Total_Investido > 0; (Valor_Atual - Total_Investido) / Total_Investido; 0)`
+  * Proventos por Ativo: `=SOMASE(Proventos!C:C; Ticker; Proventos!G:G)`
+  * Formatação condicional (verde para lucro, vermelho para prejuízo).
 
 ---
 
-### 3. 📝 `Transacoes` (Extrato Operacional)
-* Registro de todas as compras, vendas e aplicações.
-* **Cálculo automatizado do Custo Total:**
+### 5. 📝 `Transacoes` (Extrato Operacional)
+* Registro de operações com apuração automática de custos:
   * `=SE(Tipo="Venda"; (Qtd * Preço) - Taxas; (Qtd * Preço) + Taxas)`
-* Campos: ID, Data, Tipo de Operação, Ticker, Classe, Quantidade, Preço Unitário, Taxas/Custos, Total Líquido, Corretora e Observações.
 
 ---
 
-### 4. 💰 `Proventos` (Fluxo de Dividendos)
-* Controle detalhado de proventos recebidos (Dividendos de Ações, JCP, Rendimentos Isentos de FIIs e Dividendos de BDRs).
-* Total por lançamento: `Quantidade de Cotas na Data COM * Valor por Cota`.
-* Indicador de Reinvestimento dos Proventos.
-
----
-
-### 5. 🚀 `Simulador` (Efeito Bola de Neve & Juros Compostos)
-* **Parâmetros Parametrizáveis:**
-  * Patrimônio Inicial (R$)
-  * Aporte Mensal Recorrente (R$)
-  * Taxa de Retorno Anual Esperada (% a.a.) e Conversão Mensal Equivalente: `=(1+Taxa_Anual)^(1/12)-1`
-  * Dividend Yield Médio Esperado (% a.a.)
-  * Prazo (em meses)
-* **Tabela de Projeção Mês a Mês (60 Meses / 5 Anos):**
-  * Saldo Inicial, Aporte, Juros do Mês, Renda Passiva Estimada, Saldo Final Acumulado, Total Aportado pelo Investidor e Total Gerado em Juros Compostos.
-* **Gráfico de Linhas:** Comparativo entre o montante aportado pelo investidor versus o patrimônio multiplicado pelos juros.
+### 6. 💰 `Proventos` (Fluxo de Renda Passiva)
+* Histórico mensal de rendimentos isentos de FIIs, dividendos e JCP por cota e total recebido.
 
 ---
 
 ## 🤖 Engenharia de Prompts (Uso de Inteligência Artificial)
 
-Durante a concepção e desenvolvimento do projeto, foram utilizados prompts estruturados para otimizar as fórmulas, modelar a carteira e gerar a automação:
+Para cumprir as diretrizes do bootcamp Santander com IA, foram aplicados prompts específicos para estruturação e validação das fórmulas:
 
 ```text
-Prompt 1 - Modelagem Financeira:
-"Atue como um Especialista em Engenharia Financeira e Excel. Estruture uma tabela para controle
-de carteira de investimentos contendo Ações, FIIs e Renda Fixa, calculando Preço Médio ponderado,
-lucro/prejuízo e rentabilidade percentual com tratamento de erro (SEERRO/IFERROR)."
+Prompt 1 - Simulação Financeira de FIIs:
+"Atue como um analista de investimentos e especialista em Excel. Crie uma estrutura de simulação
+para Fundos Imobiliários que utilize a função VF (Valor Futuro) para projetar patrimônio e dividendos
+mensais em cenários de 2 a 30 anos, além de uma regra de recomendação de aporte baseada em 30% da renda."
 
-Prompt 2 - Simulação de Juros Compostos e Bola de Neve:
-"Elabore uma fórmula no Excel para converter uma taxa anual de retorno em taxa mensal composta equivalente
-e crie uma tabela de projeção de 60 meses onde cada mês calcule o rendimento sobre o saldo acumulado
-mais o novo aporte, destacando a renda passiva mensal gerada."
+Prompt 2 - Matriz de Alocação por Perfil de Risco:
+"Estruture uma fórmula no Excel utilizando PROCV (VLOOKUP) com chave concatenada (Perfil & '-' & Tipo_FII)
+para buscar o percentual recomendado de alocação entre FIIs de Papel, Tijolo, FOFs e Desenvolvimento
+conforme o investidor selecione seu perfil (Conservador, Moderado ou Agressivo)."
 
-Prompt 3 - Script de Geração Automatizada (Python/openpyxl):
-"Gere um script em Python utilizando openpyxl para construir a planilha com abas formatadas em padrão
-executivo (paleta Navy/Slate), células com máscara de moeda brasileira (R$), formatação condicional
-e gráficos dinâmicos de rosca e barras vinculados aos dados."
+Prompt 3 - Automação em Python com openpyxl:
+"Desenvolva um script em Python utilizando openpyxl para gerar a planilha completa, com paleta
+corporativa moderna, células formatadas em moeda (R$) e porcentagem (%), formatação condicional
+e gráficos dinâmicos vinculados aos dados."
 ```
 
 ---
 
 ## 🚀 Como Executar o Gerador da Planilha
 
-Caso queira recriar ou customizar a planilha via código:
+Para recriar a planilha via código Python:
 
-1. **Instale as dependências:**
-   ```bash
-   pip install openpyxl
-   ```
+```bash
+# 1. Instalar a biblioteca
+pip install openpyxl
 
-2. **Execute o script:**
-   ```bash
-   python generate_spreadsheet.py
-   ```
-
-3. O arquivo [`Controle_Investimentos_Santander_DIO.xlsx`](file:///d:/Arquivo%20de%20Versoes%20Antigas/dio-agent%20(OneDrive%20-%20vazio,%20so%20placeholders)/Controle_Investimentos_Santander_DIO.xlsx) será gerado na raiz do projeto.
+# 2. Executar o script gerador
+python generate_spreadsheet.py
+```
 
 ---
 
-## 👨‍💻 Autor & Créditos
+## 👨‍💻 Autor & Entrega
 
-Projeto desenvolvido como parte do **Bootcamp Santander 2026 - Excel com Inteligência Artificial** na plataforma [DIO (Digital Innovation One)](https://dio.me).
+Projeto desenvolvido por **Rogenrique** para o **Bootcamp Santander 2026 - Excel com Inteligência Artificial** na plataforma [DIO](https://dio.me).
