@@ -121,6 +121,16 @@ e gráficos dinâmicos vinculados aos dados."
 
 ---
 
+## 📚 Materiais de Apoio & Recursos Oficiais (DIO)
+
+Como complemento ao aprendizado, foram disponibilizadas as planilhas oficiais com a base de exercícios e as soluções das fórmulas fundamentais do Excel:
+
+- 📊 **Planilha Base para Exercícios:** [`docs/materiais/base_para_exercicios.xlsx`](docs/materiais/base_para_exercicios.xlsx) ([Download Oficial DIO](https://hermes.dio.me/files/assets/e748d131-9eaa-4deb-83fc-8b68b7089992.xlsx))
+- ✅ **Planilha Resolvida com Fórmulas:** [`docs/materiais/resolvida.xlsx`](docs/materiais/resolvida.xlsx) ([Download Oficial DIO](https://hermes.dio.me/files/assets/ab0ac530-e0b2-4f2c-9b9e-8cb5d21d4984.xlsx))
+- 📝 **Artigos e Fórum da Comunidade:** [DIO Articles](https://web.dio.me/articles)
+
+---
+
 ## 🚀 Como Executar o Gerador da Planilha
 
 Para recriar a planilha via código Python:
@@ -138,3 +148,4 @@ python generate_spreadsheet.py
 ## 👨‍💻 Autor & Entrega
 
 Projeto desenvolvido por **Rogenrique** para o **Bootcamp Santander 2026 - Excel com Inteligência Artificial** na plataforma [DIO](https://dio.me).
+Repositório no GitHub: [dio-controle-investimentos-excel](https://github.com/Rogenrique/dio-controle-investimentos-excel)
