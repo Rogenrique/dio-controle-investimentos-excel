@@ -1,0 +1,278 @@
+{
+  "name": "Agente Autonomo de Qualificacao e Triagem de Leads com IA",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "novo-lead-financeiro",
+        "options": {}
+      },
+      "id": "node-webhook-trigger",
+      "name": "Webhook: Entrada de Novo Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        300
+      ],
+      "webhookId": "novo-lead-financeiro"
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "node-openai-model",
+      "name": "Modelo de IA (OpenAI / Gemini)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        460,
+        500
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-cred",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é um Consultor Financeiro Sênior e Especialista em Qualificação de Clientes.\n\nAnalise os seguintes dados do lead recebido:\nNome: {{$json.body.nome}}\nEmail: {{$json.body.email}}\nTelefone: {{$json.body.telefone}}\nRenda Mensal Declarada: R$ {{$json.body.renda_mensal}}\nCapacidade de Aporte Mensal: R$ {{$json.body.aporte_mensal}}\nObjetivo de Investimento: {{$json.body.objetivo}}\nHorizonte de Tempo: {{$json.body.prazo_anos}} anos\nPerfil de Risco Declarado: {{$json.body.perfil_risco}}\n\nExecute a análise nos seguintes passos:\n1. Calcule a pontuação de qualificação (Lead Score de 0 a 100).\n2. Classifique o lead em: 'QUENTE' (score >= 70), 'MORNO' (score de 40 a 69), ou 'FRIO' (score < 40).\n3. Identifique 3 produtos financeiros mais recomendados (ex: FIIs de Tijolo, Tesouro IPCA, Ações Dividendos, etc.).\n4. Elabore um parágrafo personalizado de abordagem comercial para este cliente.\n\nRetorne EXCLUSIVAMENTE um objeto JSON válido com a seguinte estrutura:\n{\n  \"score\": 85,\n  \"classificacao\": \"QUENTE\",\n  \"motivo_score\": \"Excelente capacidade de aporte em relação à renda e horizonte de longo prazo\",\n  \"produtos_recomendados\": [\"FIIs de Tijolo\", \"Tesouro IPCA+ 2035\", \"Ações de Valor\"],\n  \"mensagem_abordagem_personalizada\": \"Olá [Nome]...\",\n  \"acao_recomendada\": \"Agendar chamada executiva prioritária\"\n}",
+        "options": {
+          "systemMessage": "Você é uma engine analítica de inteligência artificial corporativa. Suas saídas devem ser SEMPRE no formato JSON estrito, sem tags markdown ou comentários."
+        }
+      },
+      "id": "node-ai-agent",
+      "name": "Agente IA: Analise & Score de Qualificacao",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalização e Parsing da resposta estruturada do Agente de IA\nconst rawLead = $('Webhook: Entrada de Novo Lead').first().json.body;\nconst rawAiResponse = $input.first().json.text;\n\nlet aiData = {};\ntry {\n  // Remove possíveis blocos markdown que a LLM possa ter incluído\n  const cleanedJson = rawAiResponse.replace(/```json/g, '').replace(/```/g, '').trim();\n  aiData = JSON.parse(cleanedJson);\n} catch (e) {\n  aiData = {\n    score: 50,\n    classificacao: \"MORNO\",\n    motivo_score: \"Fallback automático de parsing\",\n    produtos_recomendados: [\"Renda Fixa CDI\"],\n    mensagem_abordagem_personalizada: `Olá ${rawLead.nome}, obrigado pelo interesse em nossos serviços de consultoria!`,\n    acao_recomendada: \"Revisão manual\"\n  };\n}\n\nreturn [{\n  json: {\n    data_registro: new Date().toISOString(),\n    lead_nome: rawLead.nome,\n    lead_email: rawLead.email,\n    lead_telefone: rawLead.telefone,\n    lead_renda: rawLead.renda_mensal,\n    lead_aporte: rawLead.aporte_mensal,\n    lead_objetivo: rawLead.objetivo,\n    lead_perfil: rawLead.perfil_risco,\n    lead_score: aiData.score,\n    classificacao: aiData.classificacao,\n    motivo_score: aiData.motivo_score,\n    produtos_sugeridos: aiData.produtos_recomendados.join(', '),\n    mensagem_personalizada: aiData.mensagem_abordagem_personalizada,\n    proxima_acao: aiData.acao_recomendada\n  }\n}];"
+      },
+      "id": "node-code-parser",
+      "name": "Code: Normalizacao & Parser de Dados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.classificacao }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "QUENTE"
+            },
+            {
+              "value2": "MORNO"
+            },
+            {
+              "value2": "FRIO"
+            }
+          ]
+        }
+      },
+      "id": "node-switch-router",
+      "name": "Switch: Roteador por Prioridade de Lead",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1A2B3C4D5E6F7G8H9I0J-EXEMPLO-SHEET",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads_Qualificados",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "node-google-sheets",
+      "name": "Google Sheets: Registro Central de Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1220,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "consultoria@investimentos.com.br",
+        "toEmail": "={{ $json.lead_email }}",
+        "subject": "🎯 Sua Análise de Planejamento Financeiro Personalizada",
+        "html": "=<h2>Olá, {{ $json.lead_nome }}!</h2><p>Analisamos seu perfil de investimento com foco em <strong>{{ $json.lead_objetivo }}</strong>.</p><p>{{ $json.mensagem_personalizada }}</p><p><strong>Produtos Recomendados para seu perfil:</strong> {{ $json.produtos_sugeridos }}</p><br><p>Nossa equipe de consultoria entrará em contato em breve para os próximos passos!</p>",
+        "options": {}
+      },
+      "id": "node-send-email-lead",
+      "name": "Email: Disparo Personalizado para o Lead",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1480,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "-1001234567890",
+        "text": "=🚨 *NOVO LEAD DE ALTA PRIORIDADE (QUENTE)* 🚨\n\n👤 *Nome:* {{ $json.lead_nome }}\n💼 *Renda:* R$ {{ $json.lead_renda }}\n💰 *Aporte Mensal:* R$ {{ $json.lead_aporte }}\n⭐ *Score IA:* {{ $json.lead_score }}/100\n📊 *Produtos Sugeridos:* {{ $json.produtos_sugeridos }}\n⚡ *Ação Imediata:* {{ $json.proxima_acao }}\n📞 *Contato:* {{ $json.lead_telefone }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "node-telegram-alert",
+      "name": "Telegram / Slack: Alerta Imediato para Time Comercial",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"sucesso\",\n  \"mensagem\": \"Lead processado e qualificado com sucesso\",\n  \"lead\": {\n    \"nome\": \"{{ $json.lead_nome }}\",\n    \"score\": {{ $json.lead_score }},\n    \"classificacao\": \"{{ $json.classificacao }}\",\n    \"acao\": \"{{ $json.proxima_acao }}\"\n  }\n}",
+        "options": {}
+      },
+      "id": "node-respond-webhook",
+      "name": "Webhook: Resposta HTTP Sincrona",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1480,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook: Entrada de Novo Lead": {
+      "main": [
+        [
+          {
+            "node": "Agente IA: Analise & Score de Qualificacao",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo de IA (OpenAI / Gemini)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente IA: Analise & Score de Qualificacao",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente IA: Analise & Score de Qualificacao": {
+      "main": [
+        [
+          {
+            "node": "Code: Normalizacao & Parser de Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Normalizacao & Parser de Dados": {
+      "main": [
+        [
+          {
+            "node": "Switch: Roteador por Prioridade de Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch: Roteador por Prioridade de Lead": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Registro Central de Leads",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram / Slack: Alerta Imediato para Time Comercial",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets: Registro Central de Leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets: Registro Central de Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: Registro Central de Leads": {
+      "main": [
+        [
+          {
+            "node": "Email: Disparo Personalizado para o Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram / Slack: Alerta Imediato para Time Comercial": {
+      "main": [
+        [
+          {
+            "node": "Webhook: Resposta HTTP Sincrona",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
