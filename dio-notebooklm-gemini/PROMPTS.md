@@ -129,3 +129,15 @@ A discussão deve cobrir:
 
 Formato: Roteiro dinâmico, envolvente e focado nos principais aprendizados práticos.
 ```
+
+---
+
+## 🩹 FASE 5: Diário de Bordo de "Cicatrizes" & Troubleshooting de Prompts
+
+Esta seção registra as iterações reais, dificuldades e técnicas de refatoração de prompts aplicadas durante o projeto para extrair a melhor qualidade do NotebookLM:
+
+| Tentativa | Prompt Original (com falha) | Dificuldade Encontrada (O que deu errado) | Ajuste Técnico Aplicado (A "Cicatriz") | Resultado Obtido após Ajuste |
+| :--- | :--- | :--- | :--- | :--- |
+| **Iteração 1** | *"Explique como o Gemini funciona no Workspace."* | Resposta muito longa, teórica e sem exemplos práticos. | Adição de **Persona** (Consultor Sênior) e restrição de **Formato** (Tabela com rotinas diárias e colunas de Antes/Depois). | Saída 100% aplicável com exemplos de prompts prontos para copiar e colar no Gmail e Docs. |
+| **Iteração 2** | *"Qual a diferença entre o Gemini Flash e o Gemini Pro?"* | A IA inventou benchmarks que não constavam nas fontes carregadas. | Aplicação de **Grounding Estrito**: inclusão da instrução *"Limite-se unicamente aos relatórios técnicos da DeepMind carregados no caderno"*. | Eliminação total de dados inventados; comparação focada estritamente em latência, custo e raciocínio lógico. |
+| **Iteração 3** | *"Gere um roteiro de áudio sobre o manual."* | O texto gerado parecia um monólogo de leitura de PDF, sem dinâmica conversacional. | Inclusão de **Roleplay de 2 Personas** (Alex como anfitrião prático e Sam como especialista técnico) com interrupções naturais. | Roteiro estilo podcast dinâmico, exatamente como o *Audio Overview* do NotebookLM. |
